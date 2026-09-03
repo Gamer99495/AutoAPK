@@ -1,23 +1,28 @@
 #!/system/bin/sh
-WATCH_DIR="/sdcard/AutoAPK"
-DONE_DIR="$WATCH_DIR/.installed"
+# Auto-detect sdcard path
+SDCARD=$(echo ~ | cut -d'/' -f1-3)
+WATCH_DIR="$SDCARD/AutoAPK"
+DONE_DIR="$WATCH_DIR"
 TMP_DIR="/data/local/tmp/autoapk"
-mkdir -p "$WATCH_DIR" "$DONE_DIR" "$TMP_DIR"
+
+mkdir -p "$WATCH_DIR" "$TMP_DIR"
 
 while true; do
-    for file in "$WATCH_DIR"/*; do
+    for file in "$WATCH_DIR"/*.{apk,apks,xapk,apkm}; do
         [ -e "$file" ] || continue
         filename=$(basename "$file")
         ext="${filename##*.}"
-        log -p i -t "AutoAPK" "Bulundu: $filename"
+        log -p i -t "AutoAPK" "Found: $filename"
         
         case "$ext" in
             apk)
                 pm install -r -d -g "$file"
                 result=$?
                 ;;
-            apks|xapk)
-                unzip -o "$file" -d "$TMP_DIR/$filename" > /dev/null 2>&1
+            apks|xapk|apkm)
+                rm -rf "$TMP_DIR/$filename"
+                mkdir -p "$TMP_DIR/$filename"
+                busybox unzip -o "$file" -d "$TMP_DIR/$filename" > /dev/null 2>&1
                 pm install-multiple -r -d -g "$TMP_DIR/$filename"/*.apk
                 result=$?
                 rm -rf "$TMP_DIR/$filename"
@@ -26,13 +31,13 @@ while true; do
         esac
         
         if [ $result -eq 0 ]; then
-            mv "$file" "$DONE_DIR/$filename"
-            log -p i -t "AutoAPK" "Bitti: $filename"
+            mv "$file" "$file.installed"
+            log -p i -t "AutoAPK" "Success: $filename"
         else
-            mv "$file" "$WATCH_DIR/.failed_$filename"
-            log -p e -t "AutoAPK" "Hata: $filename Kod:$result"
+            mv "$file" "$file.failed"
+            log -p e -t "AutoAPK" "Failed: $filename Code:$result"
         fi
-        sleep 4
+        sleep 2
     done
     sleep 5
 done
