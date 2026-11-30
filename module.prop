@@ -1,6 +1,6 @@
 id=autoapk
 name=AutoAPK
-version=v1.0
+version=v1.1
 versionCode=1
 author=Gamer99495
 description=Automatically installs .apk, .xapk, and .apks files placed in /sdcard/AutoAPK folder in the background
