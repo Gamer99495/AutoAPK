@@ -18,15 +18,6 @@ Automatically installs APK, XAPK, APKS, and APKM files dropped into the AutoAPK 
 - Supports Single APK, Split APKs, XAPK, and APKM
 - No need to open the app or run commands manually
 
-## Known Issues
-- May not work on Virtual Android / Emulators due to different storage paths. Real device recommended.
-
-## Changelog
-### v1.0
-- Initial release
-- Auto create AutoAPK folder on boot
-- Auto install APK/XAPK/APKS/APKM
-
 ## Testing & Feedback
 Please open an Issue with your: `Device Model + Android Version + Magisk Version`
 Example: `Pixel 7 - Android 14 - Magisk 27004 - Working`
